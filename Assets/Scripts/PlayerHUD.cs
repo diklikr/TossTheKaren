@@ -32,6 +32,8 @@ public class PlayerHUD : MonoBehaviour
 
     [Header("Distance tracker")]
     [SerializeField] TMP_Text distanceText;
+    Vector3 startPosition;
+    Quaternion startRotation;
 
     [Header("Bounce counter")]
     [SerializeField] List<RawImage> bounceImages = new List<RawImage>();
@@ -39,9 +41,12 @@ public class PlayerHUD : MonoBehaviour
     int bouncesLeft;
     float startX;
     float maxDistance;
+    int lastShownDistance = -1;
 
     void Start()
     {
+        startPosition = Player.transform.position;
+        startRotation = Player.transform.rotation;
         ResetHUD();
 
         if (audioSource == null)
@@ -60,6 +65,7 @@ public class PlayerHUD : MonoBehaviour
         UpdateDistance();
     }
 
+    // Call this AFTER the player has been moved back to the spawn point
     public void ResetHUD()
     {
         angleButton.gameObject.SetActive(true);
@@ -71,10 +77,14 @@ public class PlayerHUD : MonoBehaviour
         PlayerHeightSlider.minValue = 0f;
         PlayerHeightSlider.maxValue = MaxHeight;
         PlayerHeightSlider.value = 0f;
-
-        startX = Player.position.x;
+        Player.transform.SetPositionAndRotation(startPosition, startRotation);
+        // Distance reset
+        if (Player != null)
+            startX = Player.position.x;   
         maxDistance = 0f;
-        distanceText.text = "0m";
+        lastShownDistance = -1;       
+        if (distanceText != null)
+            distanceText.text = "0m";
 
         bouncesLeft = bounceImages.Count;
         foreach (RawImage img in bounceImages)
@@ -93,7 +103,13 @@ public class PlayerHUD : MonoBehaviour
         if (Player == null || distanceText == null) return;
 
         maxDistance = Mathf.Max(maxDistance, Player.position.x - startX);
-        distanceText.text = Mathf.FloorToInt(maxDistance) + "m";
+
+        int current = Mathf.FloorToInt(maxDistance);
+        if (current != lastShownDistance)
+        {
+            lastShownDistance = current;
+            distanceText.text = current + "m";
+        }
     }
 
     void PlaySound(AudioClip clip)
