@@ -43,10 +43,13 @@ public class PlayerHUD : MonoBehaviour
     float maxDistance;
     int lastShownDistance = -1;
 
+    bool trackingScore;
+    int reportedScore;
+
     void Start()
     {
-        startPosition = Player.transform.position;
-        startRotation = Player.transform.rotation;
+        startPosition = Player.position;
+        startRotation = Player.rotation;
         ResetHUD();
 
         if (audioSource == null)
@@ -65,9 +68,11 @@ public class PlayerHUD : MonoBehaviour
         UpdateDistance();
     }
 
-    // Call this AFTER the player has been moved back to the spawn point
     public void ResetHUD()
     {
+        trackingScore = false;
+        reportedScore = 0;
+
         angleButton.gameObject.SetActive(true);
         launchButton.gameObject.SetActive(false);
         launchSlider.gameObject.SetActive(false);
@@ -77,18 +82,32 @@ public class PlayerHUD : MonoBehaviour
         PlayerHeightSlider.minValue = 0f;
         PlayerHeightSlider.maxValue = MaxHeight;
         PlayerHeightSlider.value = 0f;
-        Player.transform.SetPositionAndRotation(startPosition, startRotation);
-        // Distance reset
-        if (Player != null)
-            startX = Player.position.x;   
+        Player.SetPositionAndRotation(startPosition, startRotation);
+
+        startX = Player.position.x;
         maxDistance = 0f;
-        lastShownDistance = -1;       
+        lastShownDistance = -1;
+
         if (distanceText != null)
             distanceText.text = "0m";
 
         bouncesLeft = bounceImages.Count;
         foreach (RawImage img in bounceImages)
             img.gameObject.SetActive(true);
+    }
+
+    public void StartScoreTracking()
+    {
+        reportedScore = 0;
+        trackingScore = true;
+        UpdateDistance();
+    }
+
+    public int FinishScoreTracking()
+    {
+        UpdateDistance();
+        trackingScore = false;
+        return reportedScore;
     }
 
     void UpdateHeightSlider()
@@ -100,15 +119,22 @@ public class PlayerHUD : MonoBehaviour
 
     void UpdateDistance()
     {
-        if (Player == null || distanceText == null) return;
+        if (Player == null) return;
 
         maxDistance = Mathf.Max(maxDistance, Player.position.x - startX);
-
         int current = Mathf.FloorToInt(maxDistance);
-        if (current != lastShownDistance)
+
+        if (distanceText != null && current != lastShownDistance)
         {
             lastShownDistance = current;
             distanceText.text = current + "m";
+        }
+
+        if (trackingScore && current > reportedScore)
+        {
+            int addedPoints = current - reportedScore;
+            reportedScore = current;
+            Monou.GameScraper.Advance(addedPoints);
         }
     }
 
@@ -121,7 +147,13 @@ public class PlayerHUD : MonoBehaviour
     void SpawnExplosion()
     {
         if (explosionPrefab != null && explosionTransform != null)
-            Instantiate(explosionPrefab, explosionTransform.position, explosionTransform.rotation);
+        {
+            Instantiate(
+                explosionPrefab,
+                explosionTransform.position,
+                explosionTransform.rotation
+            );
+        }
     }
 
     public void SetAngle()

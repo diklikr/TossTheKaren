@@ -14,9 +14,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] float StopSpeed = 1f;
     [SerializeField] float StopTime = 3f;
 
-    Vector3 startPosition;
-    Quaternion startRotation;
-
     Rigidbody[] bodies;
     Vector3[] bodyPositions;
     Quaternion[] bodyRotations;
@@ -30,15 +27,16 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         if (Karen == null || MovementTarget == null || launcher == null ||
-            victoryScreen == null || roundOver == null || HUD == null)
+            playerHUD == null || victoryScreen == null ||
+            roundOver == null || HUD == null)
         {
-            Debug.LogError("Assign Karen, the hips, launcher, and canvas groups.", this);
+            Debug.LogError(
+                "Assign Karen, the hips, launcher, PlayerHUD, and canvas groups.",
+                this
+            );
             enabled = false;
             return;
         }
-
-        startPosition = Karen.transform.position;
-        startRotation = Karen.transform.rotation;
 
         bodies = Karen.GetComponentsInChildren<Rigidbody>();
         if (bodies.Length == 0)
@@ -87,23 +85,37 @@ public class GameManager : MonoBehaviour
 
     public void StartMovementCheck()
     {
-        if (!initialized) return;
+        if (!initialized || checkingMovement) return;
 
         lastPosition = MovementTarget.position;
         stoppedFor = 0f;
         checkingMovement = true;
+
+        Monou.GameScraper.Starts();
+        playerHUD.StartScoreTracking();
+    }
+
+    void FinishMatch()
+    {
+        checkingMovement = false;
+        int totalScore = playerHUD.FinishScoreTracking();
+        Monou.GameScraper.Finish(totalScore);
     }
 
     public void Victory()
     {
-        checkingMovement = false;
+        if (!checkingMovement) return;
+
+        FinishMatch();
         SetCanvas(victoryScreen, true);
         SetCanvas(HUD, false);
     }
 
     public void RoundOver()
     {
-        checkingMovement = false;
+        if (!checkingMovement) return;
+
+        FinishMatch();
         SetCanvas(roundOver, true);
         SetCanvas(HUD, false);
     }
@@ -112,10 +124,11 @@ public class GameManager : MonoBehaviour
     {
         if (!initialized) return;
 
+        if (checkingMovement)
+            FinishMatch();
+
         checkingMovement = false;
         stoppedFor = 0f;
-
-        Karen.transform.SetPositionAndRotation(startPosition, startRotation);
 
         for (int i = 0; i < bodies.Length; i++)
         {
