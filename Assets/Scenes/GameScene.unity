@@ -2271,7 +2271,7 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.098760806
   m_Height: 0.32920268
@@ -2361,6 +2361,7 @@ MonoBehaviour:
   RagdollRoot: {fileID: 1531592014}
   PlayerAnimator: {fileID: 1531592017}
   Cannon: {fileID: 520723352}
+  ragdollCtrl: {fileID: 1531592020}
   ForceSpeed: 300
   MaxLaunchForce: 250
   BounceForce: 60
@@ -4909,6 +4910,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5045645842706828645, guid: 4d9e7374bbe7d41b9a0175a981f5b27d, type: 3}
+      propertyPath: MonouKey
+      value: SAIN9IZQJQ
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5192,7 +5197,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.25683594, y: 0.32381684, z: 0.24978748}
   m_Center: {x: 0.000000044703484, y: 0.16190837, z: -0.036108762}
@@ -5250,7 +5255,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.25683594, y: 0.17224789, z: 0.24991012}
   m_Center: {x: 0.000000074505806, y: -0.0076399446, z: -0.012197092}
@@ -5711,6 +5716,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c330a5e31ffe7cf4abc34f633e89fcfa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1531592017}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c330a5e31ffe7cf4abc34f633e89fcfa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531592019}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c330a5e31ffe7cf4abc34f633e89fcfa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531592018}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c330a5e31ffe7cf4abc34f633e89fcfa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531592020}
     - targetCorrespondingSourceObject: {fileID: 1082271958561512970, guid: c330a5e31ffe7cf4abc34f633e89fcfa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1306401617}
@@ -5843,7 +5857,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 9cc2b81e94b667448a954fe0c8254bb0, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -5852,6 +5866,73 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!54 &1531592018
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531592012}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!136 &1531592019
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531592012}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2.0148678
+  m_Direction: 1
+  m_Center: {x: -0, y: 1.0041378, z: 0}
+--- !u!114 &1531592020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531592012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0484b390f799ffb46afa7ae01bb1d86d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagdollCtrl
+  flightBody: {fileID: 1531592018}
+  flightCollider: {fileID: 1531592019}
+  playerAnimator: {fileID: 1531592017}
+  maxRagdollSpeed: 20
+  slowTime: 0.6
 --- !u!1 &1551479401
 GameObject:
   m_ObjectHideFlags: 0
@@ -8185,7 +8266,7 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.09876084
   m_Height: 0.3292028

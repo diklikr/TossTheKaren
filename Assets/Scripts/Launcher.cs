@@ -7,6 +7,7 @@ public class Launcher : MonoBehaviour
     [SerializeField] Transform RagdollRoot;
     [SerializeField] Animator PlayerAnimator;
     [SerializeField] GameObject Cannon;
+    [SerializeField] RagdollCtrl ragdollCtrl;
 
     [Header("Force")]
     [SerializeField] float ForceSpeed = 200f;
@@ -17,6 +18,8 @@ public class Launcher : MonoBehaviour
     [SerializeField] float MaxAngle = 45f;
     [SerializeField] float AngleSpeed = 60f;
 
+    [SerializeField] GameManager gameManager;
+
     Rigidbody[] ragdollBodies;
     float launchForce;
     float launchAngle;
@@ -26,12 +29,12 @@ public class Launcher : MonoBehaviour
     bool launched;
     bool animatorWasEnabled;
 
-    [SerializeField] GameManager gameManager;
     void Start()
     {
-        if (LaunchBAR == null || RagdollRoot == null || Cannon == null)
+        if (LaunchBAR == null || RagdollRoot == null || Cannon == null ||
+            ragdollCtrl == null)
         {
-            Debug.LogError("Assign the launch bar, ragdoll root, and cannon.", this);
+            Debug.LogError("Assign the launch bar, ragdoll root, cannon, and RagdollCtrl.", this);
             enabled = false;
             return;
         }
@@ -40,10 +43,11 @@ public class Launcher : MonoBehaviour
 
         if (ragdollBodies.Length == 0)
         {
-            Debug.LogError("No rigidbodies found on the ragdoll.", this);
+            Debug.LogError("No rigidbodies found on Karen.", this);
             enabled = false;
             return;
         }
+
         animatorWasEnabled = PlayerAnimator != null && PlayerAnimator.enabled;
         LaunchBAR.minValue = 0f;
         LaunchBAR.maxValue = MaxLaunchForce;
@@ -76,39 +80,34 @@ public class Launcher : MonoBehaviour
     {
         if (!enabled || launched) return;
 
+        Vector3 launchVelocity = Cannon.transform.forward * launchForce;
+        if (!ragdollCtrl.Launch(launchVelocity)) return;
+
         forceMoving = false;
         angleMoving = false;
         launched = true;
 
-        if (PlayerAnimator != null)
-            PlayerAnimator.enabled = false;
-
-        Vector3 launchVelocity = Cannon.transform.forward * launchForce;
-
-        foreach (Rigidbody rb in ragdollBodies)
-        {
-            rb.isKinematic = false;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            rb.AddForce(launchVelocity, ForceMode.VelocityChange);
-        }
         if (gameManager != null)
             gameManager.StartMovementCheck();
         else
             Debug.LogError("Assign the GameManager in the Launcher Inspector.", this);
     }
+
     public void OnBounce()
     {
         if (!enabled || !launched) return;
 
         foreach (Rigidbody rb in ragdollBodies)
         {
+            if (rb.isKinematic) continue;
+
             Vector3 velocity = rb.linearVelocity;
             velocity.y = 0f;
             rb.linearVelocity = velocity;
             rb.AddForce(Vector3.up * BounceForce, ForceMode.VelocityChange);
         }
     }
+
     public void ResetLauncher()
     {
         launched = false;
@@ -119,6 +118,8 @@ public class Launcher : MonoBehaviour
 
         LaunchBAR.value = 0f;
         Cannon.transform.localRotation = Quaternion.identity;
+
+        ragdollCtrl.ResetController();
 
         if (PlayerAnimator != null)
             PlayerAnimator.enabled = animatorWasEnabled;
