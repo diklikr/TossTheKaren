@@ -38,6 +38,15 @@ public class PlayerHUD : MonoBehaviour
     [Header("Bounce counter")]
     [SerializeField] List<RawImage> bounceImages = new List<RawImage>();
 
+    [Header("Round results")]
+    [SerializeField] TMP_Text distanceResult1;
+    [SerializeField] TMP_Text distanceResult2;
+    [SerializeField] TMP_Text heightResult1;
+    [SerializeField] TMP_Text heightResult2;
+
+    float maxHeightReached;
+    int lastShownHeight = -1;
+
     int bouncesLeft;
     float startX;
     float maxDistance;
@@ -94,6 +103,14 @@ public class PlayerHUD : MonoBehaviour
         bouncesLeft = bounceImages.Count;
         foreach (RawImage img in bounceImages)
             img.gameObject.SetActive(true);
+
+        maxHeightReached = 0f;
+        lastShownHeight = 0;
+
+        if (distanceResult1 != null) distanceResult1.text = "0m";
+        if (distanceResult2 != null) distanceResult2.text = "0m";
+        if (heightResult1 != null) heightResult1.text = "0m";
+        if (heightResult2 != null) heightResult2.text = "0m";
     }
 
     public void StartScoreTracking()
@@ -112,9 +129,22 @@ public class PlayerHUD : MonoBehaviour
 
     void UpdateHeightSlider()
     {
-        if (Player == null || PlayerHeightSlider == null) return;
+        if (Player == null) return;
 
-        PlayerHeightSlider.value = Mathf.Clamp(Player.position.y, 0f, MaxHeight);
+        if (PlayerHeightSlider != null)
+            PlayerHeightSlider.value = Mathf.Clamp(Player.position.y, 0f, MaxHeight);
+
+        if (!trackingScore) return;
+
+        maxHeightReached = Mathf.Max(maxHeightReached, Player.position.y);
+        int current = Mathf.FloorToInt(maxHeightReached);
+
+        if (current != lastShownHeight)
+        {
+            lastShownHeight = current;
+            if (heightResult1 != null) heightResult1.text = current + "m";
+            if (heightResult2 != null) heightResult2.text = current + "m";
+        }
     }
 
     void UpdateDistance()
@@ -124,10 +154,12 @@ public class PlayerHUD : MonoBehaviour
         maxDistance = Mathf.Max(maxDistance, Player.position.x - startX);
         int current = Mathf.FloorToInt(maxDistance);
 
-        if (distanceText != null && current != lastShownDistance)
+        if (current != lastShownDistance)
         {
             lastShownDistance = current;
-            distanceText.text = current + "m";
+            if (distanceText != null) distanceText.text = current + "m";
+            if (distanceResult1 != null) distanceResult1.text = current + "m";
+            if (distanceResult2 != null) distanceResult2.text = current + "m";
         }
 
         if (trackingScore && current > reportedScore)

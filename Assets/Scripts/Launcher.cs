@@ -4,10 +4,15 @@ using UnityEngine.UI;
 public class Launcher : MonoBehaviour
 {
     [SerializeField] Slider LaunchBAR;
-    [SerializeField] Transform RagdollRoot;
+    [SerializeField] GameObject Player;          // regular prefab instance (Rigidbody + Animator)
     [SerializeField] Animator PlayerAnimator;
     [SerializeField] GameObject Cannon;
-    [SerializeField] RagdollCtrl ragdollCtrl;
+    [SerializeField] GameManager gameManager;
+
+    [Header("Animation")]
+    [SerializeField] string IdleState = "Idle";
+    [SerializeField] string LaunchTrigger = "Launch";
+    [SerializeField] string BounceTrigger = "Bounce";
 
     [Header("Force")]
     [SerializeField] float ForceSpeed = 200f;
@@ -18,37 +23,40 @@ public class Launcher : MonoBehaviour
     [SerializeField] float MaxAngle = 45f;
     [SerializeField] float AngleSpeed = 60f;
 
-    [SerializeField] GameManager gameManager;
-
-    Rigidbody[] ragdollBodies;
+    Rigidbody playerRb;
+    Vector3 startPos;
+    Quaternion startRot;
     float launchForce;
     float launchAngle;
 
     bool forceMoving = true;
     bool angleMoving = true;
     bool launched;
-    bool animatorWasEnabled;
 
     void Start()
     {
-        if (LaunchBAR == null || RagdollRoot == null || Cannon == null ||
-            ragdollCtrl == null)
+        if (LaunchBAR == null || Player == null || Cannon == null)
         {
-            Debug.LogError("Assign the launch bar, ragdoll root, cannon, and RagdollCtrl.", this);
+            Debug.LogError("Assign the launch bar, player, and cannon.", this);
             enabled = false;
             return;
         }
 
-        ragdollBodies = RagdollRoot.GetComponentsInChildren<Rigidbody>();
-
-        if (ragdollBodies.Length == 0)
+        playerRb = Player.GetComponent<Rigidbody>();
+        if (playerRb == null)
         {
-            Debug.LogError("No rigidbodies found on Karen.", this);
+            Debug.LogError("Player prefab needs a Rigidbody.", this);
             enabled = false;
             return;
         }
 
-        animatorWasEnabled = PlayerAnimator != null && PlayerAnimator.enabled;
+        if (PlayerAnimator == null)
+            PlayerAnimator = Player.GetComponentInChildren<Animator>();
+
+        startPos = Player.transform.position;
+        startRot = Player.transform.rotation;
+        playerRb.isKinematic = true;
+
         LaunchBAR.minValue = 0f;
         LaunchBAR.maxValue = MaxLaunchForce;
         LaunchBAR.value = 0f;
@@ -80,12 +88,12 @@ public class Launcher : MonoBehaviour
     {
         if (!enabled || launched) return;
 
-        Vector3 launchVelocity = Cannon.transform.forward * launchForce;
-        if (!ragdollCtrl.Launch(launchVelocity)) return;
-
         forceMoving = false;
         angleMoving = false;
         launched = true;
+
+        playerRb.isKinematic = false;
+        playerRb.linearVelocity = Cannon.transform.forward * launchForce;
 
         if (gameManager != null)
             gameManager.StartMovementCheck();
@@ -97,15 +105,11 @@ public class Launcher : MonoBehaviour
     {
         if (!enabled || !launched) return;
 
-        foreach (Rigidbody rb in ragdollBodies)
-        {
-            if (rb.isKinematic) continue;
+        Vector3 velocity = playerRb.linearVelocity;
+        velocity.y = 0f;
+        playerRb.linearVelocity = velocity;
+        playerRb.AddForce(Vector3.up * BounceForce, ForceMode.VelocityChange);
 
-            Vector3 velocity = rb.linearVelocity;
-            velocity.y = 0f;
-            rb.linearVelocity = velocity;
-            rb.AddForce(Vector3.up * BounceForce, ForceMode.VelocityChange);
-        }
     }
 
     public void ResetLauncher()
@@ -119,9 +123,16 @@ public class Launcher : MonoBehaviour
         LaunchBAR.value = 0f;
         Cannon.transform.localRotation = Quaternion.identity;
 
-        ragdollCtrl.ResetController();
+        playerRb.linearVelocity = Vector3.zero;
+        playerRb.angularVelocity = Vector3.zero;
+        playerRb.isKinematic = true;
+        Player.transform.SetPositionAndRotation(startPos, startRot);
 
         if (PlayerAnimator != null)
-            PlayerAnimator.enabled = animatorWasEnabled;
+        {
+            PlayerAnimator.ResetTrigger(LaunchTrigger);
+            PlayerAnimator.ResetTrigger(BounceTrigger);
+            PlayerAnimator.Play(IdleState, 0, 0f);
+        }
     }
 }
